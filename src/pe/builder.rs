@@ -153,8 +153,8 @@ impl<T: PeType> PeBuilder<T> {
         self
     }
 
-    pub fn with_data_directories(mut self, builder: DataDirectoryBuilder) -> Self {
-        self.optional_header.data_directories = builder.build();
+    pub fn with_data_directories(mut self, data_directories: [ImageDataDirectory; 16]) -> Self {
+        self.optional_header.data_directories = data_directories;
         self
     }
 
@@ -230,9 +230,33 @@ impl<T: PeType> PeBuilder<T> {
         Ok(())
     }
 
-    pub fn build(mut self) -> Result<Vec<u8>> {
+    fn align_up(v: usize, a: usize) -> usize {
+        (v + a - 1) & !(a - 1)
+    }
+
+    pub fn build(mut self) -> Result<Vec<u8>, PeBuilderError> {
 
         self.sections.validate_not_empty()?;
+
+        if self.file_header.characteristics == 0 {
+            return Err(PeBuilderError::MissingField("file characteristics"));
+        }
+        
+        if self.optional_header.dll_characteristics == 0 {
+            return Err(PeBuilderError::MissingField("dll characteristics"));
+        }
+
+        if self.optional_header.subsystem == 0 {
+            return Err(PeBuilderError::MissingField("subsystem"));
+        }
+
+        //   let file_alignment = self.optional_header.file_alignment as usize;
+        // let section_alignment = self.optional_header.section_alignment as usize;
+
+        // let rich_bytes = self.rich_header.to_bytes();
+        // let pe_offset = Self::align_up(self.dos_header.len() + rich_bytes.len(), file_alignment) as u32;
+        // self.dos_header = self.dos_header.with_e_lfanew(pe_offset);
+        // let dos_bytes = self.dos_header.to_bytes();
 
         let pe_offset = (self.dos_header.len() + self.rich_header.len()) as u32;
         self.dos_header = self.dos_header.with_e_lfanew(pe_offset);

@@ -17,4 +17,5 @@ pub use optional_header::*;
 pub use error::*;
 pub use types::*;
 pub use data_directory::*;
+pub use rich_header::*;
 pub use builder::*;

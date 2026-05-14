@@ -1,3 +1,4 @@
+use std::ops::{BitOr, BitOrAssign};
 pub struct DllCharacteristicsBuilder(u16);
 
 impl DllCharacteristicsBuilder {
@@ -115,51 +116,43 @@ impl TryFrom<u16> for Subsystem {
         }
     }
 }
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct FileCharacteristics(u16);
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub struct FileCharacteristicsBuilder(u16);
 
-impl FileCharacteristics {
-    pub const EXECUTABLE_IMAGE: Self = Self(0x0002);
-    pub const LARGE_ADDRESS_AWARE: Self = Self(0x0020);
-    pub const DLL: Self = Self(0x2000);
-    
+impl FileCharacteristicsBuilder {
     pub fn new() -> Self {
         Self(0)
     }
-    
-    pub fn set(&mut self, flag: Self) {
-        self.0 |= flag.0;
+
+    pub fn executable_image(mut self) -> Self {
+        self.0 |= 0x0002;
+        self
     }
-    
-    pub fn contains(&self, flag: Self) -> bool {
-        self.0 & flag.0 != 0
+
+    pub fn large_address_aware(mut self) -> Self {
+        self.0 |= 0x0020;
+        self
     }
-    
-    pub fn as_u16(&self) -> u16 {
+
+    pub fn dll(mut self) -> Self {
+        self.0 |= 0x2000;
+        self
+    }
+
+    pub fn debug_stripped(mut self) -> Self {
+        self.0 |= 0x0200;
+        self
+    }
+
+    pub fn line_nums_stripped(mut self) -> Self {
+        self.0 |= 0x0004;
+        self
+    }
+
+    pub fn build(self) -> u16 {
         self.0
     }
 }
-
-impl From<u16> for FileCharacteristics {
-    fn from(value: u16) -> Self {
-        Self(value)
-    }
-}
-
-impl From<FileCharacteristics> for u16 {
-    fn from(val: FileCharacteristics) -> Self {
-        val.0
-    }
-}
-
-impl Default for FileCharacteristics {
-    fn default() -> Self {
-        Self::new()
-    }
-}
-
-
-use std::ops::{BitOr, BitOrAssign};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct SectionFlags(u32);
@@ -199,6 +192,12 @@ impl SectionFlags {
     
     pub fn rdata() -> Self {
         Self::INITIALIZED_DATA | Self::MEM_READ
+    }
+
+    pub fn pdata() -> Self {
+        Self::INITIALIZED_DATA
+            | Self::MEM_READ
+            | Self::MEM_DISCARDABLE
     }
     
     pub fn reloc() -> Self {

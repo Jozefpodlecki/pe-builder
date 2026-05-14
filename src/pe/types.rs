@@ -21,6 +21,7 @@ pub trait PeType: Debug {
     const OPTIONAL_HEADER_SIZE: u16;
     const FILE_CHARACTERISTICS: u16;
     const MACHINE: u16;
+    const ENTRYPOINT_OPTIONAL: bool;
     type Size: ToBytes + Display + Debug + Default + Clone + Copy;
     
     fn default_image_base() -> Self::Size;
@@ -43,6 +44,7 @@ impl PeType for X86Exe {
     const OPTIONAL_HEADER_SIZE: u16 = 224;
     const FILE_CHARACTERISTICS: u16 = 0x0000;
     const MACHINE: u16 = 0x014C;
+    const ENTRYPOINT_OPTIONAL: bool = false;
     type Size = u32;
     
     fn default_image_base() -> Self::Size {
@@ -55,6 +57,7 @@ impl PeType for X86Dll {
     const OPTIONAL_HEADER_SIZE: u16 = 224;
     const FILE_CHARACTERISTICS: u16 = 0x2000;
     const MACHINE: u16 = 0x014C;
+    const ENTRYPOINT_OPTIONAL: bool = true;
     type Size = u32;
     
     fn default_image_base() -> Self::Size {
@@ -67,6 +70,7 @@ impl PeType for X64Exe {
     const OPTIONAL_HEADER_SIZE: u16 = 240;
     const FILE_CHARACTERISTICS: u16 = 0x0000;
     const MACHINE: u16 = 0x8664;
+    const ENTRYPOINT_OPTIONAL: bool = true;
     type Size = u64;
     
     fn default_image_base() -> Self::Size {
@@ -79,6 +83,7 @@ impl PeType for X64Dll {
     const OPTIONAL_HEADER_SIZE: u16 = 240;
     const FILE_CHARACTERISTICS: u16 = 0x2000;
     const MACHINE: u16 = 0x8664;
+    const ENTRYPOINT_OPTIONAL: bool = true;
     type Size = u64;
     
     fn default_image_base() -> Self::Size {

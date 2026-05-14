@@ -18,7 +18,7 @@ impl FileHeader {
         let pointer_to_symbol_table: u32 = 0;
         let number_of_symbols: u32 = 0;
 
-        pe.extend_from_slice(signature);
+        pe.extend(signature);
         pe.extend(&self.machine.to_le_bytes());
         pe.extend(&self.number_of_sections.to_le_bytes());
         pe.extend(&self.timestamp.to_le_bytes());

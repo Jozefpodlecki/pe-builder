@@ -1,3 +1,9 @@
+[workspace]
+members = [
+    ".",
+    "testsuite",
+]
+
 [package]
 name = "pe-builder"
 version = "0.2.0"

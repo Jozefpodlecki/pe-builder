@@ -177,6 +177,10 @@ impl Sections {
     
     pub fn validate_entry_point<T: PeType>(&self, entry_point_rva: u32, image_base: T::Size) -> Result<(), PeBuilderError> {
         
+        if T::ENTRYPOINT_OPTIONAL && entry_point_rva == 0 {
+            return Ok(())
+        }
+
         let has_valid_section = self.0.iter().any(|section| {
             let section_start = section.virtual_address;
             let section_end = section_start + section.virtual_size;
